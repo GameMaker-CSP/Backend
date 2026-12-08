@@ -101,6 +101,8 @@ app.register_blueprint(community)
 app.register_blueprint(presence_api)
 app.register_blueprint(friendship_api)
 app.register_blueprint(community_events)
+from api.resources import resources_api, init_resources
+app.register_blueprint(resources_api)
 # app.register_blueprint(announcement_api) ##temporary revert
 
 # Startup initialization — create tables and seed default data on first run
@@ -138,6 +140,7 @@ with app.app_context():
     from model.gamemaker_personas import init_gamemaker_personas
     init_gamemaker_personas()
     initJokes()
+    init_resources()  # starter coding resources, added once when the table is empty
     ensure_admin()    # guarantee admin superuser exists with dev mode on
 
 
