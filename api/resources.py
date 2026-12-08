@@ -202,13 +202,12 @@ STARTER_RESOURCES = [
         ("GDevelop", "https://gdevelop.io/", "Make 2D games with events instead of typing code."),
         ("Minecraft Education", "https://education.minecraft.net/", "Code inside Minecraft with blocks or Python."),
     ]),
-    ("Coding with a screen reader or low vision", "🔊", "Tools made to work with speech, braille and magnification.", [
+    ("Screen readers and low vision", "🔊", "Tools made to work with speech, braille and magnification.", [
         ("Quorum", "https://quorumlanguage.com/", "A programming language designed to work well with screen readers."),
         ("Code Jumper", "https://www.aph.org/product/code-jumper/", "A hands-on coding kit you build with your hands, made for blind and low-vision learners."),
         ("NVDA screen reader", "https://www.nvaccess.org/", "A free screen reader for Windows that many blind programmers use."),
         ("VS Code accessibility", "https://code.visualstudio.com/docs/configure/accessibility/accessibility",
          "How to use the VS Code editor with a screen reader, zoom and keyboard only."),
-        ("Swift Playgrounds", "https://www.apple.com/swift/playgrounds/", "Learn to code on iPad or Mac, and it works with VoiceOver."),
     ]),
     ("Learn at your own pace", "🐢", "Videos and lessons you can pause, repeat and come back to.", [
         ("Khan Academy computing", "https://www.khanacademy.org/computing", "Short videos and practice for coding and computer science."),
@@ -236,6 +235,7 @@ STARTER_RESOURCES = [
         ("Making content usable for cognitive disabilities", "https://www.w3.org/TR/coga-usable/",
          "W3C guidance for making apps clear for people with learning and cognitive disabilities."),
         ("Bootstrap", "https://www.bootstrapworld.org/", "Free coding lessons that connect to math, with accessible versions."),
+        ("Swift Playgrounds", "https://www.apple.com/swift/playgrounds/", "Learn to code on iPad or Mac, and it works with VoiceOver."),
     ]),
 ]
 
