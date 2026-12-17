@@ -74,6 +74,12 @@ class Attendance(db.Model):
     checked_in = db.Column(db.Boolean, default=False, nullable=False)
 
 
+class EventPreference(db.Model):
+    __tablename__ = "uesl_event_preferences"
+    user_id = db.Column(db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    event_types = db.Column(db.JSON, nullable=False, default=list)
+
+
 @community.before_request
 def check_browser_origin():
     origin = request.headers.get("Origin")
@@ -359,6 +365,60 @@ def rsvp(event_id):
         row.attending = attending
         db.session.commit()
     return jsonify(fields(row,"event_id attending checked_in"))
+
+
+def preference_list(value):
+    if not isinstance(value, list) or len(value) > 20:
+        abort(400, "Choose up to 20 event types.")
+    result = []
+    for item in value:
+        if not isinstance(item, str) or not 0 < len(item.strip()) <= 80:
+            abort(400, "Choose valid event types.")
+        name = item.strip()
+        if name not in result:
+            result.append(name)
+    return result
+
+
+@community.get("/recommendations")
+@token_required()
+def recommendations():
+    user_id = g.current_user.id
+    row = db.session.get(EventPreference, user_id)
+    preferences = list(row.event_types or []) if row else []
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    upcoming = Event.query.filter(Event.state == "published", Event.ends_at_utc >= now).order_by(
+        Event.starts_at_utc, Event.id).all()
+    rsvp_types = {event.event_type for _, event in db.session.query(Attendance, Event).join(Event).filter(
+        Attendance.user_id == user_id,
+        db.or_(Attendance.attending, Attendance.checked_in)).all()}
+    types = sorted({event.event_type for event in upcoming} | set(preferences))
+    candidates = [event for event in upcoming if event.event_type in preferences] if preferences else upcoming
+    result = []
+    for event in candidates:
+        score = (2 if event.event_type in preferences else 0) + (1 if event.event_type in rsvp_types else 0)
+        data = event_data(event)
+        data["match_score"] = score
+        data["recommended"] = event.event_type in preferences or event.event_type in rsvp_types
+        result.append(data)
+    result.sort(key=lambda item: (-item["match_score"], item["starts_at_utc"], item["id"]))
+    return jsonify(interests=preferences, types=types, events=result)
+
+
+@community.put("/recommendations")
+@token_required()
+def save_recommendations():
+    data = body()
+    if "interests" not in data:
+        abort(400, "Choose event types you are interested in.")
+    interests = preference_list(data["interests"])
+    row = db.session.get(EventPreference, g.current_user.id)
+    if row:
+        row.event_types = interests
+    else:
+        db.session.add(EventPreference(user_id=g.current_user.id, event_types=interests))
+    db.session.commit()
+    return jsonify(interests=interests)
 
 
 @community.get("/my-events")
